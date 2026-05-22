@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام التقديرات المتطور 🚀</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- خلفية متحركة -->
+    <div class="animated-bg">
+        <div class="gradient-sphere"></div>
+        <div class="gradient-sphere"></div>
+        <div class="gradient-sphere"></div>
+    </div>
+
+    <div class="container">
+        <!-- الهيدر المتحرك -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+                <h1>نظام التقديرات الذكي</h1>
+            </div>
+            <div class="date-display">
+                <i class="far fa-calendar-alt"></i>
+                <span id="currentDate"></span>
+            </div>
+        </header>
+
+        <!-- البطاقة الرئيسية -->
+        <div class="main-card">
+            <div class="card-header">
+                <h2><i class="fas fa-star"></i> احسب تقديرك الآن</h2>
+                <p>أدخل بياناتك لتحصل على تحليل كامل لأدائك</p>
+            </div>
+
+            <!-- رسالة الخطأ -->
+            {% if error %}
+            <div class="error-message">
+                <i class="fas fa-exclamation-circle"></i>
+                <span>{{ error }}</span>
+            </div>
+            {% endif %}
+
+            <!-- الفورم -->
+            <form method="POST" class="grade-form" id="gradeForm">
+                <div class="input-group">
+                    <label for="name">
+                        <i class="fas fa-user"></i>
+                        <span>الاسم الثلاثي</span>
+                    </label>
+                    <input type="text" 
+                           id="name" 
+                           name="name" 
+                           placeholder="أدخل اسمك كاملاً"
+                           value="{{ name if name else '' }}"
+                           required
+                           autocomplete="off">
+                    <div class="input-border"></div>
+                </div>
+
+                <div class="input-group">
+                    <label for="score">
+                        <i class="fas fa-chart-line"></i>
+                        <span>الدرجة (من 100)</span>
+                    </label>
+                    <input type="number" 
+                           id="score" 
+                           name="score" 
+                           placeholder="0 - 100"
+                           min="0" 
+                           max="100" 
+                           step="0.01"
+                           value="{{ score if score else '' }}"
+                           required>
+                    <div class="input-border"></div>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    <span>احسب التقدير</span>
+                    <i class="fas fa-calculator"></i>
+                </button>
+            </form>
+
+            <!-- النتيجة (تظهر بعد الحساب) -->
+            {% if name and score and grade %}
+            <div class="result-section" id="resultSection">
+                <div class="result-header" style="background: {{ grade_color }}20;">
+                    <div class="grade-icon" style="color: {{ grade_color }};">
+                        {{ grade_icon }}
+                    </div>
+                    <div class="grade-info">
+                        <h3>نتيجة التقييم</h3>
+                        <p class="motivation">{{ motivation }}</p>
+                    </div>
+                </div>
+
+                <div class="result-details">
+                    <div class="detail-item">
+                        <span class="label">الاسم:</span>
+                        <span class="value">{{ name }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">الدرجة:</span>
+                        <span class="value score-value" style="color: {{ grade_color }};">{{ "%.2f"|format(score) }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">التقدير:</span>
+                        <span class="value grade-badge" style="background: {{ grade_color }}20; color: {{ grade_color }}; border: 2px solid {{ grade_color }};">
+                            {{ grade_icon }} {{ grade }}
+                        </span>
+                    </div>
+                    <div class="detail-item description">
+                        <span class="label">الوصف:</span>
+                        <span class="value">{{ grade_desc }}</span>
+                    </div>
+                </div>
+
+                <!-- شريط التقدم -->
+                <div class="progress-bar-container">
+                    <div class="progress-bar" style="width: {{ score }}%; background: {{ grade_color }};"></div>
+                    <span class="progress-text">{{ "%.1f"|format(score) }}%</span>
+                </div>
+
+                <!-- رسالة تحفيزية إضافية -->
+                <div class="tip-box" style="background: {{ grade_color }}10;">
+                    <i class="fas fa-lightbulb" style="color: {{ grade_color }};"></i>
+                    <p>{{ grade_desc }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- سجل النتائج الأخيرة -->
+            {% if history %}
+            <div class="history-section">
+                <h3><i class="fas fa-history"></i> آخر النتائج</h3>
+                <div class="history-list">
+                    {% for item in history %}
+                    <div class="history-item">
+                        <div class="history-info">
+                            <span class="history-name">{{ item.name }}</span>
+                            <span class="history-grade">{{ item.grade }}</span>
+                        </div>
+                        <div class="history-meta">
+                            <span class="history-score">{{ "%.1f"|format(item.score) }}%</span>
+                            <span class="history-time">{{ item.time }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- نصائح سريعة -->
+        <div class="tips-section">
+            <div class="tip-card">
+                <i class="fas fa-trophy"></i>
+                <h4>ممتاز</h4>
+                <p>90 - 100</p>
+            </div>
+            <div class="tip-card">
+                <i class="fas fa-medal"></i>
+                <h4>جيد جداً</h4>
+                <p>75 - 89.99</p>
+            </div>
+            <div class="tip-card">
+                <i class="fas fa-check-circle"></i>
+                <h4>جيد</h4>
+                <p>60 - 74.99</p>
+            </div>
+            <div class="tip-card">
+                <i class="fas fa-book"></i>
+                <h4>راسب</h4>
+                <p>أقل من 60</p>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>تصميم وبرمجة: <strong>Ziad Ahmed</strong> <i class="fas fa-heart" style="color: #ff6b6b;"></i></p>
+            <p class="copyright">© 2026 جميع الحقوق محفوظة</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
